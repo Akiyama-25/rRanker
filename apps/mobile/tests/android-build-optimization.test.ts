@@ -141,6 +141,15 @@ describe('Android release size config plugin', () => {
     expect((await runMod(mod, existing)).contents).toEqual(first.contents);
   });
 
+  it('configures a single universal ARM APK (armeabi-v7a + arm64-v8a) when universalArm is enabled', async () => {
+    const configured = (withAndroidAbiSplits({ ...app }, { minify: true, shrink: true, optimize: true, universalArm: true }) as ExportedConfig).mods!.android!;
+    const mod = configured.appBuildGradle!;
+    const first = await runMod(mod, { path: 'app/build.gradle', language: 'groovy', contents: template });
+    expect(await runMod(mod, first)).toEqual(first);
+    expect(first.contents).toContain('abiFilters "armeabi-v7a", "arm64-v8a"');
+    expect(first.contents).not.toMatch(/\bsplits\s*\{/);
+  });
+
   it('fails explicitly when the upstream ProGuard template no longer matches', async () => {
     await expect(runMod(mods().appBuildGradle!, {
       path: 'app/build.gradle', language: 'groovy', contents: 'android {}',

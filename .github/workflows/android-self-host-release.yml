@@ -1,0 +1,258 @@
+name: Build Android ARM Universal APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: GitHub Release 标签名（留空自动生成，如 v0.4.0-arm-1）
+        required: false
+        type: string
+        default: ""
+      publish_release:
+        description: 同时发布到 GitHub Releases（永久储存方便手机下载）
+        required: false
+        type: boolean
+        default: true
+      resource_origin:
+        description: 可选：覆盖内置资源源站 URL（留空使用默认 https://r-ranker.anon-akari.top）
+        required: false
+        type: string
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-arm-universal-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android-universal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NODE_ENV: production
+      BUILD_SOURCE_COMMIT: ${{ github.sha }}
+      ANDROID_UNIVERSAL_ARM: "true"
+      ANDROID_OPTIMIZATION_MODE: A
+      OSU_OAUTH_CLIENT_SECRET: ${{ secrets.OSU_OAUTH_CLIENT_SECRET }}
+      AMAP_ANDROID_KEY: ${{ secrets.AMAP_ANDROID_KEY }}
+      EXPO_PUBLIC_RRANKER_RESOURCE_ORIGIN: ${{ inputs.resource_origin }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Android build environment
+        uses: ./.github/actions/android-setup
+
+      - name: Restore cached signing keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
+        uses: actions/cache@v4
+        with:
+          path: .android-signing
+          key: rranker-android-signing-keystore-v1
+
+      - name: Prepare or auto-generate release signing keystore
+        id: keystore
+        shell: bash
+        env:
+          SECRET_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          SIGNING_DIR="$PWD/.android-signing"
+          RUNTIME_KEYSTORE="$RUNNER_TEMP/rranker-release.keystore"
+
+          if [ -n "$SECRET_KEYSTORE_BASE64" ]; then
+            test -n "$SECRET_KEYSTORE_PASSWORD"
+            test -n "$SECRET_KEY_ALIAS"
+            test -n "$SECRET_KEY_PASSWORD"
+            printf '%s' "$SECRET_KEYSTORE_BASE64" | base64 --decode > "$RUNTIME_KEYSTORE"
+            KEYSTORE_PASSWORD="$SECRET_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$SECRET_KEY_ALIAS"
+            KEY_PASSWORD="$SECRET_KEY_PASSWORD"
+            SOURCE="secrets"
+          elif [ -f "$SIGNING_DIR/rranker-release.keystore" ] && [ -f "$SIGNING_DIR/signing.env" ]; then
+            # shellcheck disable=SC1091
+            source "$SIGNING_DIR/signing.env"
+            cp "$SIGNING_DIR/rranker-release.keystore" "$RUNTIME_KEYSTORE"
+            KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$ANDROID_KEY_ALIAS"
+            KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
+            SOURCE="cache"
+          else
+            mkdir -p "$SIGNING_DIR"
+            chmod 700 "$SIGNING_DIR"
+            KEY_ALIAS="rranker"
+            KEYSTORE_PASSWORD="$(openssl rand -base64 36 | tr -dc 'A-Za-z0-9' | head -c 32)"
+            KEY_PASSWORD="$KEYSTORE_PASSWORD"
+            keytool -genkeypair -v -storetype PKCS12 \
+              -keystore "$SIGNING_DIR/rranker-release.keystore" \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -dname "CN=rRanker SelfHost, OU=Personal, O=Personal, L=Local, ST=Local, C=CN" >/dev/null 2>&1
+            base64 -w 0 "$SIGNING_DIR/rranker-release.keystore" > "$SIGNING_DIR/keystore-base64.txt"
+            cat > "$SIGNING_DIR/signing.env" <<EOF
+          ANDROID_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}
+          ANDROID_KEY_ALIAS=${KEY_ALIAS}
+          ANDROID_KEY_PASSWORD=${KEY_PASSWORD}
+          EOF
+            chmod 600 "$SIGNING_DIR/rranker-release.keystore" "$SIGNING_DIR/signing.env" "$SIGNING_DIR/keystore-base64.txt"
+            cp "$SIGNING_DIR/rranker-release.keystore" "$RUNTIME_KEYSTORE"
+            SOURCE="generated"
+          fi
+
+          echo "::add-mask::$KEYSTORE_PASSWORD"
+          echo "::add-mask::$KEY_PASSWORD"
+
+          CERT_SHA256="$(LC_ALL=C keytool -list -v \
+            -keystore "$RUNTIME_KEYSTORE" \
+            -alias "$KEY_ALIAS" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            | awk -F'SHA256: ' '/SHA256:/ {gsub(/:/, "", $2); print tolower($2); exit}')"
+
+          if ! [[ "$CERT_SHA256" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "Failed to extract valid SHA-256 fingerprint from keystore" >&2
+            exit 1
+          fi
+
+          if [ "$SOURCE" = "generated" ]; then
+            cat > "$SIGNING_DIR/README.txt" <<EOF
+          rRanker Android Release Signing Keystore
+          Certificate SHA-256: ${CERT_SHA256}
+
+          如需长期（跨 90 天）永久复用同一签名以便无缝覆盖安装，请将以下 4 个值保存到 GitHub 仓库 Secrets：
+          - ANDROID_KEYSTORE_BASE64: keystore-base64.txt 的全部内容
+          - ANDROID_KEYSTORE_PASSWORD: 见 signing.env
+          - ANDROID_KEY_ALIAS: 见 signing.env
+          - ANDROID_KEY_PASSWORD: 见 signing.env
+          EOF
+          fi
+
+          {
+            echo "KEYSTORE_PATH=$RUNTIME_KEYSTORE"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "EXPECTED_CERTIFICATE_SHA256=$CERT_SHA256"
+          } >> "$GITHUB_ENV"
+
+          {
+            echo "keystore_source=$SOURCE"
+            echo "certificate_sha256=$CERT_SHA256"
+            echo "certificate_sha256_short=${CERT_SHA256:0:12}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Using release keystore from: $SOURCE (SHA-256: $CERT_SHA256)"
+
+      - name: Store signing keystore as private workflow artifact
+        if: ${{ steps.keystore.outputs.keystore_source != 'secrets' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-signing-keystore-${{ steps.keystore.outputs.certificate_sha256_short }}
+          path: .android-signing/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Expo prebuild (ARM universal)
+        working-directory: apps/mobile
+        run: npm run prebuild:android
+
+      - name: Build signed ARM universal Release APK (armeabi-v7a + arm64-v8a)
+        working-directory: apps/mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace --max-workers=2 \
+            '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g' \
+            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
+            "-Pandroid.injected.signing.store.file=$KEYSTORE_PATH" \
+            "-Pandroid.injected.signing.store.password=$ANDROID_KEYSTORE_PASSWORD" \
+            "-Pandroid.injected.signing.key.alias=$ANDROID_KEY_ALIAS" \
+            "-Pandroid.injected.signing.key.password=$ANDROID_KEY_PASSWORD"
+
+      - name: Verify universal ARM APK and signature
+        id: apks
+        working-directory: apps/mobile
+        run: python3 ../../.github/scripts/verify-android-universal-apk.py
+
+      - name: Upload verified APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apks.outputs.artifact_name }}-${{ github.run_number }}
+          path: apps/mobile/build/android-universal-apk/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
+
+      - name: Publish APK to GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish_release != false }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          APP_VERSION: ${{ steps.apks.outputs.version }}
+          APK_NAME: ${{ steps.apks.outputs.apk_name }}
+          APK_PATH: ${{ steps.apks.outputs.apk_path }}
+          APK_SHA256: ${{ steps.apks.outputs.apk_sha256 }}
+          CERT_SHA256: ${{ steps.apks.outputs.certificate_sha256 }}
+        run: |
+          set -euo pipefail
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v${APP_VERSION}-arm-${GITHUB_RUN_NUMBER}"
+          fi
+
+          NOTES="$(cat <<EOF
+          rRanker Android ARM 通用包（包含 \`armeabi-v7a\` + \`arm64-v8a\`，单 APK 安装）
+
+          - 文件：\`${APK_NAME}\`
+          - APK SHA-256：\`${APK_SHA256}\`
+          - 签名证书 SHA-256：\`${CERT_SHA256}\`
+          - 构建提交：\`${GITHUB_SHA}\`
+          EOF
+          )"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "$APK_PATH" \
+              apps/mobile/build/android-universal-apk/SHA256SUMS.txt \
+              apps/mobile/build/android-universal-apk/verification.json \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "$APK_PATH" \
+              apps/mobile/build/android-universal-apk/SHA256SUMS.txt \
+              apps/mobile/build/android-universal-apk/verification.json \
+              --target "$GITHUB_SHA" \
+              --title "rRanker ${TAG} (ARM Universal)" \
+              --notes "$NOTES"
+          fi
+
+      - name: Write keystore persistence summary
+        if: ${{ success() }}
+        run: |
+          {
+            echo ""
+            echo "### 签名密钥储存状态"
+            echo "- 本次签名来源：\`${{ steps.keystore.outputs.keystore_source }}\`"
+            echo "- 证书 SHA-256：\`${{ steps.keystore.outputs.certificate_sha256 }}\`"
+            if [ "${{ steps.keystore.outputs.keystore_source }}" != "secrets" ]; then
+              echo "- 已自动保存到本 Run 的私有 Artifact \`android-signing-keystore-${{ steps.keystore.outputs.certificate_sha256_short }}\`（保留 90 天）及 Actions Cache。"
+              echo "- 如需跨 90 天永久固定同一签名（后续版本无缝覆盖安装），请下载该 Artifact 并按内附 \`README.txt\` 将 4 个值填入仓库 Secrets。"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up temporary runtime keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/rranker-release.keystore"

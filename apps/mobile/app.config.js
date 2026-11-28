@@ -8,12 +8,13 @@ const optimizationMode = process.env.ANDROID_OPTIMIZATION_MODE ?? 'A';
 if (!Object.hasOwn(optimizationModes, optimizationMode)) {
   throw new Error('Invalid ANDROID_OPTIMIZATION_MODE');
 }
+const universalArm = process.env.ANDROID_UNIVERSAL_ARM === 'true';
 
 module.exports = ({ config }) => ({
   ...config,
   plugins: [
     ...config.plugins.map(plugin => plugin === './plugins/with-android-abi-splits.js'
-      ? [plugin, optimizationModes[optimizationMode]] : plugin),
+      ? [plugin, { ...optimizationModes[optimizationMode], universalArm }] : plugin),
     './plugins/with-arcade-map.js',
   ],
   /** extra 随客户端打包，不能作为服务端秘密。 */
