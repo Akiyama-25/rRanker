@@ -113,9 +113,9 @@ vi.mock('expo-asset', () => ({ Asset: { fromModule: (moduleId: number) => ({
   localUri: `file://asset/${moduleId}`, type: 'js', downloadAsync: async () => undefined,
 }) } }));
 
-const SKIN_URL = 'https://rranker-phigros-data.cn-nb1.rains3.com/chart-preview/skin/Tap2.png';
+const SKIN_URL = 'https://r-ranker.anon-akari.top/chart-preview/skin/Tap2.png';
 const SKIN_BYTES = Uint8Array.from([1, 2, 3, 4]);
-const SOUND_URL = 'https://rranker-phigros-data.cn-nb1.rains3.com/chart-preview/hit-sounds/click.wav';
+const SOUND_URL = 'https://r-ranker.anon-akari.top/chart-preview/hit-sounds/click.wav';
 const SOUND_BYTES = Uint8Array.from([9, 9, 9]);
 
 function stageUri(fileName: string): string {

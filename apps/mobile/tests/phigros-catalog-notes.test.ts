@@ -32,11 +32,11 @@ it('maps illustration and avatar logical names to immutable objects', async () =
   const provider = new PhigrosCatalogProvider();
   await provider.getCatalog();
   expect(provider.getIllustrationUrl('Song.A')).toBe(
-    `https://rranker-phigros-data.cn-nb1.rains3.com/${fixture.objectKeys['illustrations/Song.A.png']}`,
+    `https://r-ranker.anon-akari.top/${fixture.objectKeys['illustrations/Song.A.png']}`,
   );
   expect(provider.getIllustrationUrl('missing')).toBeNull();
   expect(provider.getAvatarUrl('Glaciaxion')).toBe(
-    `https://rranker-phigros-data.cn-nb1.rains3.com/${fixture.objectKeys['avatars/Glaciaxion.png']}`,
+    `https://r-ranker.anon-akari.top/${fixture.objectKeys['avatars/Glaciaxion.png']}`,
   );
 });
 

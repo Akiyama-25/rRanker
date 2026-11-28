@@ -37,6 +37,7 @@ for (const [name, bytes] of [...files].sort(([a], [b]) => a.localeCompare(b, 'en
 const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE', compressionOptions: { level: 9 } });
 await fs.mkdir(output, { recursive: true });
 await fs.writeFile(path.join(output, 'phigros-morden-ui.zip'), bytes);
-const archive = { url: 'https://rranker-phigros-data.cn-nb1.rains3.com/phigros-morden-ui.zip', bytes: bytes.length, sha256: digest(bytes) };
-await fs.writeFile(path.join(root, 'src/features/phigros-best-image/phigros-app-ui-manifest.ts'), `import type { UiManifestEntry } from '@/features/best-image/best-image-ui-cache';\n\nexport const PHIGROS_APP_UI_ZIP = ${JSON.stringify(archive, null, 2)} as const;\n\nexport const PHIGROS_APP_UI_ENTRIES: readonly UiManifestEntry[] = ${JSON.stringify(entries, null, 2)};\n`);
+const resourceOrigin = (process.env.EXPO_PUBLIC_RRANKER_RESOURCE_ORIGIN || 'https://r-ranker.anon-akari.top').replace(/\/+$/u, '');
+const archive = { url: `${resourceOrigin}/phigros-morden-ui.zip`, bytes: bytes.length, sha256: digest(bytes) };
+await fs.writeFile(path.join(root, 'src/features/phigros-best-image/phigros-app-ui-manifest.ts'), `import { resourceUrl } from '@/config/resource-hosts';\nimport type { UiManifestEntry } from '@/features/best-image/best-image-ui-cache';\n\nexport const PHIGROS_APP_UI_ZIP = {\n  "url": resourceUrl('/phigros-morden-ui.zip'),\n  "bytes": ${archive.bytes},\n  "sha256": ${JSON.stringify(archive.sha256)}\n} as const;\n\nexport const PHIGROS_APP_UI_ENTRIES: readonly UiManifestEntry[] = ${JSON.stringify(entries, null, 2)};\n`);
 console.log(JSON.stringify({ path: path.join(output, 'phigros-morden-ui.zip'), ...archive, files: entries.length }));

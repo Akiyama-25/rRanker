@@ -1,7 +1,8 @@
+import { resourceUrl } from '@/config/resource-hosts';
 import type { UiManifestEntry } from '@/features/best-image/best-image-ui-cache';
 
 export const CHUNITHM_UI_ZIP = {
-  "url": "https://rranker-chunithm-data.cn-nb1.rains3.com/chunithm-ui.zip",
+  "url": resourceUrl('/chunithm-ui.zip'),
   "bytes": 7479126,
   "sha256": "c3d752238d8664622fba388178abc4e8bfd0c163165ef39e5d90ff172209817d"
 } as const;

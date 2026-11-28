@@ -5,10 +5,11 @@
  * stable ordering and partial groups. See THIRD_PARTY_NOTICES.md and
  * LICENSES/rizline_b40_tool-APACHE-2.0.txt for the attribution and full license.
  */
+import { RESOURCE_ORIGIN } from '../config/resource-hosts';
 import type { DataSource } from './models';
 import type { DxRatingTheme } from './dx-rating-theme';
 
-export const RIZLINE_RESOURCE_BASE = 'https://rranker-rizline-data.cn-nb1.rains3.com';
+export const RIZLINE_RESOURCE_BASE = RESOURCE_ORIGIN;
 export const RIZLINE_RATING_THEME: DxRatingTheme = {
   id: 'rizline', label: 'Rizline', fillColors: ['#B5D9D0', '#94C5B8', '#7AB1A3'], fillLocations: [0, 0.52, 1],
   borderColors: ['#52796F', '#3B6157'], borderLocations: [0, 1], overlayColor: 'rgba(75,78,85,0.10)',

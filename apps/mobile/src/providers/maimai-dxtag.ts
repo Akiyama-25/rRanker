@@ -2,9 +2,10 @@ import { fetch as expoFetch } from 'expo/fetch';
 import { z } from 'zod';
 import type { MaimaiDxTagLibrary } from '@/domain/maimai-dxtag';
 import { providerErrorFromStatus, type ProviderStatusTexts } from '@/providers/errors';
+import { RESOURCE_ORIGIN } from '@/config/resource-hosts';
 import { requestJson } from '@/providers/http-json';
 
-export const MAIMAI_DXTAG_BASE_URL = 'https://rranker-maimai-data.cn-nb1.rains3.com';
+export const MAIMAI_DXTAG_BASE_URL = RESOURCE_ORIGIN;
 
 const score = z.number().finite().gte(0).lte(10);
 const rowSchema = z.object({

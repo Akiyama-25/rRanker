@@ -119,8 +119,8 @@ it('retries a library failure and excludes missing charts and difficulties from 
   expect(screen.queryByText('Song 2')).toBeNull();
   expect(screen.queryByText('Song 3')).toBeNull();
   expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
-    'https://rranker-maimai-data.cn-nb1.rains3.com/DXTag/all.json',
-    'https://rranker-maimai-data.cn-nb1.rains3.com/DXTag/all.json',
+    'https://r-ranker.anon-akari.top/DXTag/all.json',
+    'https://r-ranker.anon-akari.top/DXTag/all.json',
   ]);
 });
 
@@ -149,7 +149,7 @@ it('waits for focus and loads every chart with one library request', async () =>
   expect(screen.getByText('Song 2')).toBeTruthy();
   expect(screen.getByText('Song 3')).toBeTruthy();
   expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
-    'https://rranker-maimai-data.cn-nb1.rains3.com/DXTag/all.json',
+    'https://r-ranker.anon-akari.top/DXTag/all.json',
   ]);
 });
 
