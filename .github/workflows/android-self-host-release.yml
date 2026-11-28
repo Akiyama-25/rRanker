@@ -166,6 +166,7 @@ jobs:
         with:
           name: android-signing-keystore-${{ steps.keystore.outputs.certificate_sha256_short }}
           path: .android-signing/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 90
 
