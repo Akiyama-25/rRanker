@@ -21,9 +21,15 @@ const SPLITS_BLOCK = `    splits {
         }
     }`;
 
+const UNIVERSAL_ARM_BLOCK = `    defaultConfig {
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
+        }
+    }`;
+
 /** prebuild 会重写原生文件，分包和 R8 设置在此注入。 */
 function withAndroidAbiSplits(config, options = {}) {
-  const { minify = true, shrink = true, optimize = true } = options;
+  const { minify = true, shrink = true, optimize = true, universalArm = false } = options;
   config = withDangerousMod(config, ['android', async (config) => {
     const file = path.join(config.modRequest.platformProjectRoot, 'app', 'proguard-rules.pro');
     const contents = await fs.readFile(file, 'utf8');
@@ -64,7 +70,7 @@ function withAndroidAbiSplits(config, options = {}) {
 
     const result = mergeContents({
       src,
-      newSrc: SPLITS_BLOCK,
+      newSrc: universalArm ? UNIVERSAL_ARM_BLOCK : SPLITS_BLOCK,
       tag: TAG,
       anchor: /^android\s*\{\s*$/,
       offset: 1,
@@ -73,7 +79,7 @@ function withAndroidAbiSplits(config, options = {}) {
 
     if (!result.didMerge) {
       throw new Error(
-        `[${TAG}] 未能插入 ABI splits：找不到 android 锚点`,
+        `[${TAG}] 未能插入 ABI 配置：找不到 android 锚点`,
       );
     }
 
