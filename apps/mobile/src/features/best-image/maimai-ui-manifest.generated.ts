@@ -1,5 +1,6 @@
 /** 舞萌成绩图发布素材清单。 */
 // 自动生成，请勿手动修改。
+import { resourceUrl } from '@/config/resource-hosts';
 
 export type MaimaiUiManifestEntry = {
   path: string;
@@ -8,7 +9,7 @@ export type MaimaiUiManifestEntry = {
 };
 
 export const MAIMAI_UI_ZIP = {
-  url: "https://rranker-maimai-data.cn-nb1.rains3.com/maimai-ui/maimai-ui.zip",
+  url: resourceUrl('/maimai-ui/maimai-ui.zip'),
   bytes: 2252894,
   sha256: "6149a3dfbe4e4ad0757d75300e40896dc406516c3fbe3b3f0590cac8c3466c29",
 } as const;
@@ -103,7 +104,7 @@ export const MAIMAI_UI_MANIFEST_ENTRIES: readonly MaimaiUiManifestEntry[] = [
 ];
 
 export const MAIMAI_APP_UI_ZIP = {
-  "url": "https://rranker-maimai-data.cn-nb1.rains3.com/maimai-ui/maimai-ui-morden.zip",
+  "url": resourceUrl('/maimai-ui/maimai-ui-morden.zip'),
   "bytes": 7617473,
   "sha256": "840144feef1159b39817aff16f40e0f5afc4a6a56174836ebeac882d54e6eef9"
 } as const;

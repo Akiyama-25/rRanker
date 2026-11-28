@@ -11,7 +11,9 @@ import {
   sha256FileAsync,
 } from '@/features/best-image/best-image-font-cache-core';
 
-const FONT_BASE_URL = 'https://rranker-phigros-data.cn-nb1.rains3.com/fonts';
+import { resourceUrl } from '@/config/resource-hosts';
+
+const FONT_BASE_URL = resourceUrl('/fonts');
 export const PHIGROS_FONT_CACHE_VERSION = 'v1';
 
 export type PhigrosFontManifestEntry = {

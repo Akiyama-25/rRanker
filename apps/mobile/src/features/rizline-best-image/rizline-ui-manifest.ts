@@ -1,7 +1,8 @@
+import { resourceUrl } from '@/config/resource-hosts';
 import type { UiArchive, UiManifestEntry } from '@/features/best-image/best-image-ui-cache';
 
 export const RIZLINE_UI_ZIP: UiArchive = {
-  "url": "https://rranker-rizline-data.cn-nb1.rains3.com/rizline-ui.zip",
+  "url": resourceUrl('/rizline-ui.zip'),
   "bytes": 7458180,
   "sha256": "d9373f2ee331f31ad67741ac2446ab935fa6081db733d6ecc768ef3cb09fb39b"
 };

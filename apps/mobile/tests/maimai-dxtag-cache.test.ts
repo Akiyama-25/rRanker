@@ -64,7 +64,7 @@ it.each<[string, ChartType, number]>([['2', 'SD', 3], ['1', 'DX', 3], ['1', 'SD'
     respond(library);
     fetcher.mockClear();
     expect((await loadCachedMaimaiDxTag(catalog([['1', 'SD', 3], [id, type, difficulty]]))).library).toEqual(library);
-    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(['https://rranker-maimai-data.cn-nb1.rains3.com/DXTag/all.json']);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(['https://r-ranker.anon-akari.top/DXTag/all.json']);
   },
 );
 

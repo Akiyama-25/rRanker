@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
+import { resourceUrl } from '../config/resource-hosts';
 
-const VERSION_LOGO_BASE = 'https://rranker.cn-nb1.rains3.com/assets/images/version-logos';
+const VERSION_LOGO_BASE = resourceUrl('/assets/images/version-logos');
 
 function versionLogo(fileName: string): ImageSourcePropType {
   return { uri: `${VERSION_LOGO_BASE}/${fileName}` };

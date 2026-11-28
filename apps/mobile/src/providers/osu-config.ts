@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { resourceUrl } from '@/config/resource-hosts';
 
 /** osu! 换码要求 client_secret，由构建配置注入。 */
 export const OSU_OAUTH_CLIENT_ID = '65933';
@@ -21,5 +22,5 @@ export const OSU_OAUTH_AUTHORIZE_URL = 'https://osu.ppy.sh/oauth/authorize';
 export const OSU_OAUTH_TOKEN_URL = 'https://osu.ppy.sh/oauth/token';
 export const OSU_API_ROOT = 'https://osu.ppy.sh/api/v2';
 export const OSU_BEATMAPSET_DOWNLOAD_ROOT = 'https://dl.sayobot.cn/beatmaps/download';
-export const OSU_MOD_ICONS_ROOT = 'https://rranker-osu-data.cn-nb1.rains3.com/mod-icon';
+export const OSU_MOD_ICONS_ROOT = resourceUrl('/mod-icon');
 export const OSU_TOKEN_REFRESH_SKEW_SECONDS = 60;

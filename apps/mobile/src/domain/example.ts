@@ -1,6 +1,7 @@
+import { resourceUrl } from '../config/resource-hosts';
 import type { DxRatingTheme } from './dx-rating-theme';
 
-export const EXAMPLE_COVER_URL = 'https://rranker.cn-nb1.rains3.com/assets/images/ExampleSong.jpg';
+export const EXAMPLE_COVER_URL = resourceUrl('/assets/images/ExampleSong.jpg');
 export const EXAMPLE_DIFFICULTY_COLORS = ['#00E5A0', '#008CFF'] as const;
 export const EXAMPLE_RATING_THEME: DxRatingTheme = {
   id: 'example', label: 'EXAMPLE RATING',

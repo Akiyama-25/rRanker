@@ -1,4 +1,6 @@
-export const PHIGROS_OSS_BASE = 'https://rranker-phigros-data.cn-nb1.rains3.com';
+import { RESOURCE_ORIGIN } from '../config/resource-hosts';
+
+export const PHIGROS_OSS_BASE = RESOURCE_ORIGIN;
 
 export const LXNS_COLLECTION_ASSET_ROOT = 'https://assets2.lxns.net/maimai';
 

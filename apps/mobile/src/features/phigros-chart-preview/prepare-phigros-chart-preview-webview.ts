@@ -14,9 +14,10 @@ import {
   type PhigrosChartPreviewConfig,
 } from './phigros-chart-preview-inject';
 import { chartPreviewStageDirectory } from '@/features/chart-preview-shared/chart-preview-assets';
+import { resourceUrl } from '@/config/resource-hosts';
 import { readBudgetedChartDownload, pauseChartPreviewParse, CHART_PREVIEW_PARSE_YIELD_INTERVAL, throwIfChartPreviewCancelled } from '@/features/chart-preview-shared/chart-preview-resource-budget';
 
-const PHIGROS_CHART_PREVIEW_ASSET_BASE = 'https://rranker-phigros-data.cn-nb1.rains3.com/chart-preview';
+const PHIGROS_CHART_PREVIEW_ASSET_BASE = resourceUrl('/chart-preview');
 
 const PHIGROS_SKIN_CACHE_REVISION = '20260922';
 

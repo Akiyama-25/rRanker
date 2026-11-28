@@ -304,7 +304,7 @@ async function render(ui: ReactElement) {
   return screen;
 }
 
-const DXTAG_BASE = 'https://rranker-maimai-data.cn-nb1.rains3.com/DXTag';
+const DXTAG_BASE = 'https://r-ranker.anon-akari.top/DXTag';
 
 describe('M2 song query screens', () => {
   beforeAll(() => {

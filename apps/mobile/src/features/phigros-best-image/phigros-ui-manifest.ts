@@ -1,7 +1,8 @@
+import { resourceUrl } from '@/config/resource-hosts';
 import type { UiManifestEntry } from '@/features/best-image/best-image-ui-cache';
 
 export const PHIGROS_UI_ZIP = {
-  "url": "https://rranker-phigros-data.cn-nb1.rains3.com/phigros-ui.zip",
+  "url": resourceUrl('/phigros-ui.zip'),
   "bytes": 550453,
   "sha256": "4279eb2d01d79a88d69cf2802dffc19c13aa5fb247c1000b81c79b50bf48d376"
 } as const;
